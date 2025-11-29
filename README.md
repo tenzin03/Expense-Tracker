@@ -1,4 +1,4 @@
-# Personal Expense Tracker
+# Expense Tracker
 ![Expense Tracker UI](https://github.com/hemantshirsath/Expensetracker/assets/102463335/f31d97f4-4841-44cb-b2af-62286c60a0c9)
 ![forecast Expense UI ](https://github.com/hemantshirsath/Expensetracker/assets/102463335/c1188567-39c5-4cc1-8916-24f3d3712ee8)
 
@@ -7,7 +7,7 @@
 
 ## Overview
 
-This is a personal expense tracker web application built using Django. It allows users to log their expenses, categorize them, and provides automated expense categorization and future expense prediction features. This README.md file provides instructions for setting up and running the application on your local machine, as well as some additional information about its features and usage.
+This is a expense tracker web application built using Django. It allows users to log their expenses, categorize them, and provides automated expense categorization and future expense prediction features. This README.md file provides instructions for setting up and running the application on your local machine, as well as some additional information about its features and usage.
 
 ## Features
 
@@ -113,10 +113,3 @@ If you'd like to contribute to this project, please follow these steps:
 
 5. Create a pull request on the original repository to propose your changes.
 
-## Acknowledgments
-
-- Thanks to the Django community for creating such a powerful web framework.
-
-- The automated expense categorization and prediction features are powered by machine learning models, which were trained using various open-source libraries and datasets.
-
-Feel free to customize and enhance this expense tracker according to your needs. Happy budgeting!
