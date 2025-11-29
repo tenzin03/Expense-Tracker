@@ -1,0 +1,9 @@
+Implemented three ML-powered features directly in the app:
+Multi-model categorizer (expenses/ml_services.py, used by api/views.py and the add-expense flow) now trains RandomForest, Logistic Regression, and Naive Bayes on dataset.csv, returns ensemble votes, and drives the prediction API (the JS also stores the original prediction for dataset feedback).
+Budget forecasting (forecast_monthly_expenses) runs a Linear Regression over each user’s monthly totals; data appears on the new expenses/insights.html page via insights_view, giving a 3‑month outlook.
+Anomaly detection (detect_anomalies) fits Isolation Forest on per-expense features, surfacing suspicious entries alongside forecasts on /insights.
+Other updates: refactored expenses/views.py to consume the ML services, added the insights route/template, and cleaned up templates/base.html so scripts load locally.
+Tests: python manage.py check.
+You can visit /insights to see the new predictive dashboard, and the add-expense form will now show ML-driven suggestions while tracking whether users override them. Let me know if you’d like visual charts or scheduled retraining next.
+
+

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+
+{% block content %}
+<section class="dashboard-shell">
+    <div class="dashboard-header">
+        <div>
+            <p class="eyebrow">Expenses</p>
+            <h2>My Expenses</h2>
+            <p class="header-subtitle">Track every reimbursement-ready purchase in one streamlined workspace.</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'add-expenses'%}" class="btn btn-primary">Add Expense</a>
+        </div>
+    </div>
+
+    {% include 'partials/_messages.html' %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <p class="stat-label">Records</p>
+            <h3>{{ expenses.count }}</h3>
+            <span class="stat-hint">Entries in current view</span>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Currency</p>
+            <h3>{{ currency }}</h3>
+            <span class="stat-hint">All totals displayed</span>
+        </div>
+        <div class="stat-card">
+            <p class="stat-label">Page</p>
+            <h3>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</h3>
+            <span class="stat-hint">Navigate below</span>
+        </div>
+    </div>
+
+    {% if expenses.count %}
+    <div class="dashboard-card">
+        <div class="table-actions">
+            <div>
+                <span class="eyebrow text-muted text-uppercase">Sort quickly</span>
+                <div class="sort-links">
+                    <a href="?sort=amount_asc">Amount ↑</a>
+                    <a href="?sort=amount_desc">Amount ↓</a>
+                    <span class="divider"></span>
+                    <a href="?sort=date_asc">Date ↑</a>
+                    <a href="?sort=date_desc">Date ↓</a>
+                </div>
+            </div>
+            <div class="search-chip">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchField" placeholder="Search description, category…" />
+            </div>
+        </div>
+
+        <div class="table-responsive app-table dashboard-table">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Amount ({{currency}})</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for expense in page_obj%}
+                    <tr>
+                        <td>{{expense.amount}}</td>
+                        <td>{{expense.category}}</td>
+                        <td>{{expense.description}}</td>
+                        <td>{{expense.date}}</td>
+                        <td>
+                            <a href="{% url 'expense-edit' expense.id  %}" class="btn btn-outline btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="no-results" style="display: none;">No results</p>
+        <div class="table-output">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Amount ({{currency}})</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody class="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="pagination-container">
+        <div>
+            Showing page {{page_obj.number}} of {{ page_obj.paginator.num_pages }}
+        </div>
+        <ul class="pagination align-right float-right mr-auto">
+            {% if page_obj.has_previous %}
+            <li {% if page_obj.number is 1 %} class="page-item active" {% endif %}>
+                <a class="page-link" href="?page=1{% if sort_order %}&sort={{ sort_order }}{% endif %}">&laquo; 1</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}{% if sort_order %}&sort={{ sort_order }}{% endif %}">Previous</a>
+            </li>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ page_obj.next_page_number }}{% if sort_order %}&sort={{ sort_order }}{% endif %}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ page_obj.paginator.num_pages }}{% if sort_order %}&sort={{ sort_order }}{% endif %}">
+                    {{total}} &raquo;</a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+    {% else %}
+    <div class="dashboard-card text-center py-5">
+        <p class="eyebrow text-muted">No expenses yet</p>
+        <h4 class="mb-3">Start logging your spending</h4>
+        <p class="text-muted mb-4">Capture your first expense to unlock insights, summaries, and reports.</p>
+        <a href="{% url 'add-expenses'%}" class="btn btn-primary">Add your first expense</a>
+    </div>
+    {% endif %}
+</section>
+
+<script src="{% static 'js/searchExpenses.js' %}"></script>
+
+{% endblock content %}

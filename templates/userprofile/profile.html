@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block css %}
+<style>
+    .profile-layout {
+        padding: 2rem;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .snapshot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .snapshot-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        padding: 1.25rem;
+    }
+
+    .snapshot-card h3 {
+        margin: 0.35rem 0 0.15rem;
+        font-size: 1.6rem;
+    }
+
+    .snapshot-card small {
+        color: var(--brand-muted, #a1add4);
+        font-size: 0.85rem;
+    }
+
+    .profile-card {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: var(--brand-shadow, 0 20px 40px rgba(6, 11, 29, 0.35));
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(167, 139, 250, 0.25), rgba(109, 40, 217, 0.4));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #fff;
+        text-transform: uppercase;
+    }
+
+    .profile-card label {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.75rem;
+        color: var(--brand-muted, #a1add4);
+        margin-bottom: 0.3rem;
+        display: block;
+    }
+
+    .profile-card input[type="text"],
+    .profile-card input[type="email"] {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        color: var(--brand-text, #f6f8ff);
+        padding: 0.8rem 1rem;
+        width: 100%;
+    }
+
+    .profile-card input[type="text"]:focus,
+    .profile-card input[type="email"]:focus {
+        border-color: var(--brand-accent, #a78bfa);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.2);
+    }
+
+    .form-field {
+        margin-bottom: 1rem;
+    }
+
+    .form-field small {
+        display: block;
+        margin-top: 0.4rem;
+        color: #f87171;
+        font-size: 0.85rem;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 1rem;
+    }
+
+    .income-tags {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .income-tag {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 0.65rem 1rem;
+    }
+
+    .income-tag a {
+        color: #f472b6;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .profile-layout {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock css %}
+
+{% block content %}
+<section class="profile-layout">
+    <div class="profile-grid">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    {{ request.user.username|slice:":2" }}
+                </div>
+                <div>
+                    <p class="eyebrow">Account</p>
+                    <h4 style="margin:0;">Welcome {{request.user.username|capfirst}}!</h4>
+                </div>
+            </div>
+
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{message.tags}}">{{message}}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form action="" method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-field">
+                    <label for="{{field.id_for_label}}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <small class="alert-danger danger">{{ field.errors|striptags }}</small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <div class="profile-actions">
+                    <button type="submit" class="btn btn-primary">Update profile</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="profile-card">
+            <p class="eyebrow">Income Sources</p>
+            <h4 style="margin-top:0;">Captured Streams</h4>
+            <form action="{%url 'addSource'%}" method="POST" style="margin-top:1rem;">
+                {% csrf_token %}
+                <label for="source-input">Add new source</label>
+                <input type="text" id="source-input" placeholder="e.g., Freelance" name="Source">
+                <button type="submit" class="btn btn-primary">Add source</button>
+            </form>
+            <div class="income-tags">
+                {% for source in sources %}
+                <div class="income-tag">
+                    <span>{{ source }}</span>
+                    <a href="{%url 'deleteSource' source.id%}">Delete</a>
+                </div>
+                {% empty %}
+                <p style="color:var(--brand-muted);">No income sources saved yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="snapshot-grid">
+        <div class="snapshot-card">
+            <p class="eyebrow">Member Since</p>
+            <h3>{{ request.user.date_joined|date:"M j, Y" }}</h3>
+            <small>
+                Last active
+                {% if request.user.last_login %}
+                    {{ request.user.last_login|timesince }} ago
+                {% else %}
+                    just now
+                {% endif %}
+            </small>
+        </div>
+        <div class="snapshot-card">
+            <p class="eyebrow">Currency</p>
+            <h3>{{ currency }}</h3>
+            <small>Set via Preferences</small>
+        </div>
+        <div class="snapshot-card">
+            <p class="eyebrow">Income Sources</p>
+            <h3>{{ source_count }}</h3>
+            <small>Active streams</small>
+        </div>
+        <div class="snapshot-card">
+            <p class="eyebrow">Expenses Logged</p>
+            <h3>{{ expense_count }}</h3>
+            <small>Total value {{ currency }} {{ total_expense_amount|floatformat:2 }}</small>
+        </div>
+    </div>
+</section>
+{% endblock content %}

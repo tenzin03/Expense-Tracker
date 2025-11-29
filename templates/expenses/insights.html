@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col">
+            <h2>AI Insights</h2>
+            <p class="text-muted">Forecasts and anomaly detection powered by machine learning.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <strong>Upcoming Budget Forecast</strong>
+                </div>
+                <div class="card-body">
+                    {% if has_forecast %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th class="text-end">Predicted Spend</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in forecasts %}
+                            <tr>
+                                <td>{{ item.month }}</td>
+                                <td class="text-end">{{ item.predicted_amount }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted mb-0">Not enough history to build a forecast yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <strong>Anomaly Watch</strong>
+                </div>
+                <div class="card-body">
+                    {% if has_anomalies %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in anomalies %}
+                            <tr>
+                                <td>{{ item.date }}</td>
+                                <td>{{ item.category }}</td>
+                                <td class="text-end">{{ item.amount }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted mb-0">No suspicious expenses detected.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

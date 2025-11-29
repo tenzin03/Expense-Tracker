@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+
+{% block css %}
+<style>
+    .category-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .category-chip {
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 0.25rem 0.9rem;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--brand-text, #f6f8ff);
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    .category-chip:hover {
+        border-color: var(--brand-accent, #a78bfa);
+        color: #fff;
+    }
+</style>
+{% endblock css %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="{% url 'expenses'%}">Expenses</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Add Expenses</li>
+        </ol>
+    </nav>
+
+    <div class="card">
+        <div class="card-body">
+            <!-- Receipt OCR Upload Section -->
+            <div class="form-group mb-3" style="border: 2px dashed #007bff; padding: 20px; border-radius: 8px; text-align: center;">
+                <label for="receipt-upload" style="cursor: pointer; display: block;">
+                    <i class="fas fa-camera" style="font-size: 2em; color: #007bff;"></i>
+                    <p style="margin-top: 10px; color: #666;">📸 Upload Receipt Photo</p>
+                    <p style="font-size: 0.9em; color: #999;">Click to scan receipt and auto-fill form</p>
+                </label>
+                <input type="file" id="receipt-upload" accept="image/*" capture="environment" style="display: none;" />
+                <div id="ocr-loading" style="display: none; margin-top: 10px;">
+                    <img class="loader" src="{% static 'img/loader.gif' %}" alt="Processing..." width="30">
+                    <p style="margin-top: 5px; color: #007bff;">Extracting data from receipt...</p>
+                </div>
+                <div id="ocr-error" style="display: none; margin-top: 10px; color: red;"></div>
+            </div>
+
+            <form action="{% url 'add-expenses' %}" method="post" id="expense-form">
+                {% include 'partials/_messages.html'%}
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="">Amount</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" name="amount" id="amount-input" value="{{values.amount}}" />
+                </div>
+                <div class="form-group">
+                    <label for="">Description</label>
+                    <input type="text" class="form-control form-control-sm" name="description" id="description-input"
+                        value="{{values.description}}" />
+
+                    <!-- Loading indicator -->
+                    <div id="loading-indicator" style="display: none;">
+                        <img class="loader" src="{% static 'img/loader.gif' %}" alt="Loading..." width="25">
+                    </div>
+
+                    <!-- Predicted category display -->
+                    <!-- <div id="predicted-category" style="margin-top: 5px;"></div> -->
+                </div>
+                <!-- <div class="form-group">
+                    <label for="">Category</label>
+                    <select class="form-control" name="category" id="category-select">
+                        {% for category in categories%}
+                        <option name="category" value="{{category.name}}">{{category.name}}</option>
+                        {% endfor %}
+                    </select>
+                </div> -->
+                <input type="hidden" name="initial_predicted_category" id="initial-predicted-category"
+                    value="{{predicted_category}}">
+
+
+                <div class="form-group">
+                    <label for="">Category</label>
+                    <div class="position-relative">
+                        <input type="text" class="form-control" name="category" id="category-input"
+                            value="{{values.category}}" placeholder="Auto-detected from description" />
+                        <small id="predicted-category" class="form-text text-muted mt-1"></small>
+                        <div class="category-suggestions" id="category-suggestions"></div>
+                    </div>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="">Date of Expense</label>
+                    <input type="date" class="form-control form-control-sm" name="expense_date" id="expense-date-input" />
+                </div>
+
+                <input type="submit" id="btn" value="Submit" class="btn btn-primary btn-primary-sm" />
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+<!-- Add JavaScript to make category predictions -->
+{% block js %}
+
+
+
+// Function to predict category based on description
+function predictCategory() {
+    const description = document.getElementById('description-input').value.trim();
+    if (!description) {
+        return resetPrediction();
+    }
+
+    document.getElementById('loading-indicator').style.display = 'inline';
+
+    const formData = new FormData();
+    formData.append('description', description);
+    fetch('{% url "predict-category" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+    })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loading-indicator').style.display = 'none';
+
+            const categoryInput = document.getElementById('category-input');
+            const predictedCategoryDiv = document.getElementById('predicted-category');
+            const suggestionContainer = document.getElementById('category-suggestions');
+            suggestionContainer.innerHTML = '';
+
+            if (data.predicted_category) {
+                categoryInput.value = data.predicted_category;
+                categoryInput.classList.add('auto-filled');
+                predictedCategoryDiv.innerHTML = `Auto-detected: ${data.predicted_category}`;
+                predictedCategoryDiv.style.color = 'var(--brand-muted, #6c757d)';
+                hiddenPredictionInput.value = data.predicted_category;
+            } else {
+                predictedCategoryDiv.innerHTML = 'Unable to predict, please select manually.';
+                predictedCategoryDiv.style.color = '#f97316';
+            }
+
+            if (Array.isArray(data.suggestions) && data.suggestions.length) {
+                data.suggestions.slice(0, 3).forEach((item) => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'category-chip';
+                    chip.textContent = item.label;
+                    chip.addEventListener('click', () => {
+                        categoryInput.value = item.label;
+                        hiddenPredictionInput.value = item.label;
+                        categoryInput.classList.add('auto-filled');
+                    });
+                    suggestionContainer.appendChild(chip);
+                });
+            }
+        })
+        .catch(() => {
+            document.getElementById('loading-indicator').style.display = 'none';
+            const predictedCategoryDiv = document.getElementById('predicted-category');
+            predictedCategoryDiv.innerHTML = 'Prediction unavailable. Try again later.';
+            predictedCategoryDiv.style.color = '#f97316';
+        });
+}
+
+function resetPrediction() {
+    const predictedCategoryDiv = document.getElementById('predicted-category');
+    predictedCategoryDiv.innerHTML = '';
+    document.getElementById('category-input').classList.remove('auto-filled');
+}
+
+// Function to get the CSRF token from cookies
+function getCookie(name) {
+const value = `; ${document.cookie}`;
+const parts = value.split(`; ${name}=`);
+if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+// Listen for input changes in the description field
+const descriptionInput = document.getElementById('description-input');
+descriptionInput.addEventListener('input', predictCategory);
+const hiddenPredictionInput = document.getElementById('initial-predicted-category');
+const categoryInput = document.getElementById('category-input');
+categoryInput.addEventListener('input', () => {
+    categoryInput.classList.remove('auto-filled');
+    document.getElementById('predicted-category').innerHTML = '';
+});
+
+// Receipt OCR Upload Handler
+const receiptUpload = document.getElementById('receipt-upload');
+const ocrLoading = document.getElementById('ocr-loading');
+const ocrError = document.getElementById('ocr-error');
+
+receiptUpload.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+        ocrError.textContent = 'Please upload an image file';
+        ocrError.style.display = 'block';
+        return;
+    }
+    
+    // Show loading
+    ocrLoading.style.display = 'block';
+    ocrError.style.display = 'none';
+    
+    // Prepare form data
+    const formData = new FormData();
+    formData.append('receipt_image', file);
+    
+    // Upload and process
+    fetch('{% url "upload-receipt" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        ocrLoading.style.display = 'none';
+        
+        if (data.error) {
+            ocrError.textContent = data.error;
+            ocrError.style.display = 'block';
+            return;
+        }
+        
+        // Auto-fill form fields
+        if (data.amount) {
+            document.getElementById('amount-input').value = data.amount;
+        }
+        if (data.date) {
+            document.getElementById('expense-date-input').value = data.date;
+        }
+        if (data.description) {
+            document.getElementById('description-input').value = data.description;
+            // Trigger category prediction
+            predictCategory();
+        }
+        if (data.category) {
+            document.getElementById('category-input').value = data.category;
+            hiddenPredictionInput.value = data.category;
+        }
+        
+        // Show success message
+        ocrError.style.display = 'block';
+        ocrError.style.color = 'green';
+        ocrError.textContent = '✓ Receipt data extracted successfully! Please review and submit.';
+        
+        // Reset file input
+        receiptUpload.value = '';
+    })
+    .catch(error => {
+        ocrLoading.style.display = 'none';
+        ocrError.textContent = 'Failed to process receipt: ' + error.message;
+        ocrError.style.display = 'block';
+        receiptUpload.value = '';
+    });
+});
+{% endblock js %}

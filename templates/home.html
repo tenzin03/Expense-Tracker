@@ -1,0 +1,506 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espensify — Spend less time doing expenses</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        integrity="sha512-SnH4R8uJ4e6xNcRmQrJXcHJdQW8sELpAo0P5PLf4KJIp4jOSAm5X6wX6Z1GDZCBo2yrGNsq4l5d87zY5Xg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <style>
+        :root {
+            --bg-dark: #f4f6ff;
+            --card-dark: #ffffff;
+            --accent: #7c3aed;
+            --accent-secondary: #f472b6;
+            --text-muted: #5e6395;
+            --card-border: rgba(19, 23, 58, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: radial-gradient(circle at 22% 18%, rgba(124, 58, 237, 0.18), transparent 50%),
+                radial-gradient(circle at 80% 5%, rgba(244, 114, 182, 0.2), transparent 45%),
+                var(--bg-dark);
+            color: #13163a;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        header {
+            padding: 1.5rem 5vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        header nav a {
+            margin: 0 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .btn-primary,
+        .btn-outline {
+            border-radius: 999px;
+            padding: 0.85rem 1.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(120deg, var(--accent), var(--accent-secondary));
+            color: #fdf9ff;
+            box-shadow: 0 20px 40px rgba(140, 93, 255, 0.35);
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fdf9ff;
+        }
+
+        .btn-primary:hover,
+        .btn-outline:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            padding: 4rem 5vw 3rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.7rem, 5vw, 4rem);
+            margin: 0 0 1rem;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 530px;
+        }
+
+        .hero-card {
+            background: var(--card-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 60px rgba(19, 23, 58, 0.15);
+        }
+
+        .hero-card img {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            padding: 0.35rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .sections {
+            padding: 0 5vw 4rem;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--card-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.8rem;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 45px rgba(19, 23, 58, 0.12);
+        }
+
+        .feature-card i {
+            font-size: 1.7rem;
+            color: var(--accent);
+        }
+
+        .reviews,
+        .logos,
+        .workflow {
+            margin-top: 4rem;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .review-card {
+            padding: 1.5rem;
+            background: var(--card-dark);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+        }
+
+        .logos-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .logos-row span {
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .workflow-card {
+            border-radius: 18px;
+            padding: 1.8rem;
+            border: 1px solid var(--card-border);
+            background: var(--card-dark);
+            box-shadow: 0 20px 45px rgba(19, 23, 58, 0.12);
+        }
+
+        .cta {
+            margin: 4rem auto 5rem;
+            padding: 2.5rem;
+            border-radius: 28px;
+            background: linear-gradient(120deg, rgba(124, 58, 237, 0.15), rgba(244, 114, 182, 0.15));
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            max-width: 960px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(19, 23, 58, 0.15);
+        }
+
+        footer {
+            padding: 2rem 5vw 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            header nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero p {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-card {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">Espensify</div>
+        <nav>
+            <a href="#features">Features</a>
+            <a href="#workflow">How it works</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#cta">Pricing</a>
+        </nav>
+        <div class="hero-buttons">
+            <a href="{% url 'login' %}" class="btn-outline" style="padding:0.65rem 1.3rem;">Sign in</a>
+            <a href="{% url 'register' %}" class="btn-primary" style="padding:0.65rem 1.3rem;">Create account</a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <p class="pill" style="width: fit-content;">Trusted by finance teams in 50+ countries</p>
+            <h1>The <span>easiest</span> way to manage expenses, reimburse teams, and stay audit-ready.</h1>
+            <p>
+                Espensify unifies receipt capture, corporate cards, budgets, AI auto-categorization,
+                and global reimbursements into one beautiful workflow. Close books in hours, not weeks.
+            </p>
+            <div class="hero-buttons" style="justify-content:flex-start;">
+                <a href="{% url 'register' %}" class="btn-primary"><i class="fas fa-rocket"></i> Get started free</a>
+                <a href="{% url 'login' %}" class="btn-outline"><i class="fas fa-play"></i> Watch product tour</a>
+            </div>
+            <div class="pills">
+                <span class="pill"><i class="fas fa-check"></i> Unlimited receipt scanning</span>
+                <span class="pill"><i class="fas fa-check"></i> Corporate cards with cash back</span>
+                <span class="pill"><i class="fas fa-check"></i> Works with Xero, QuickBooks, Sage + more</span>
+            </div>
+        </div>
+        <div class="hero-card">
+            <img src="{% static 'img/dashboard-preview.png' %}" alt="Espensify dashboard"
+                onerror="this.style.display='none'">
+            <p style="margin-top:1rem;color:var(--text-muted);">
+                “We rolled out Espensify to 2,000 employees across 18 countries in two weeks.
+                Approvals, reimbursements, and card controls now happen in real time.”
+            </p>
+        </div>
+    </section>
+
+    <section class="sections" id="features">
+        <div class="section-heading">
+            <h2 style="font-size:2.2rem;">Everything you need to control spend</h2>
+            <p style="color:var(--text-muted);max-width:640px;margin:0 auto;">
+                Replace 6+ different tools. Espensify brings OCR, approvals, cards, reimbursements, travel,
+                and reporting together so finance teams can finally move at the speed of business.
+            </p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-receipt"></i>
+                    <h3>Receipt scanning</h3>
+                    <p>Snap photos, forward emails, or drag-and-drop PDFs. AI extracts amount, date, merchant, and maps
+                        to GL codes instantly.</p>
+                </div>
+                <a href="#" style="color:var(--accent);font-weight:600;">Learn more →</a>
+            </div>
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-credit-card"></i>
+                    <h3>Corporate cards</h3>
+                    <p>Issue virtual or physical cards with real-time budgets, merchant locks, and automatic receipt
+                        matching.</p>
+                </div>
+                <a href="#" style="color:var(--accent);font-weight:600;">Learn more →</a>
+            </div>
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-plane-departure"></i>
+                    <h3>Travel & mileage</h3>
+                    <p>Book flights and hotels inside Espensify or import from any provider. Mileage and per-diem rules
+                        auto-apply.</p>
+                </div>
+                <a href="#" style="color:var(--accent);font-weight:600;">Learn more →</a>
+            </div>
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-globe"></i>
+                    <h3>Global reimbursements</h3>
+                    <p>Pay employees or contractors in 195+ countries in their home currency with real-time FX rates.</p>
+                </div>
+                <a href="#" style="color:var(--accent);font-weight:600;">Learn more →</a>
+            </div>
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-robot"></i>
+                    <h3>AI approvals</h3>
+                    <p>Concierge AI enforces policy, flags anomalies, and nudges employees to fix issues before finance
+                        sees them.</p>
+                </div>
+                <a href="#" style="color:var(--accent);font-weight:600;">Learn more →</a>
+            </div>
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Executive-ready reports</h3>
+                    <p>Instantly export board decks, burn-rate dashboards, and custom GL reports synced to your ERP.</p>
+                </div>
+                <a href="#" style="color:var(--accent);font-weight:600;">Learn more →</a>
+            </div>
+        </div>
+
+        <div class="logos">
+            <p style="text-align:center;color:var(--text-muted);margin-bottom:1.5rem;">
+                Join 15M+ members who trust Espensify
+            </p>
+            <div class="logos-row">
+                <span>Oracle NetSuite</span>
+                <span>Microsoft Dynamics</span>
+                <span>Xero</span>
+                <span>QuickBooks</span>
+                <span>Workday</span>
+                <span>Gusto</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="sections workflow" id="workflow">
+        <div class="section-heading">
+            <h2 style="font-size:2.2rem;">How Espensify frees your finance team</h2>
+        </div>
+        <div class="workflow-grid">
+            <div class="workflow-card">
+                <h3>1. Capture</h3>
+                <p>Employees snap receipts, email invoices, or swipe Espensify cards. AI reads every field in under three
+                    seconds.</p>
+            </div>
+            <div class="workflow-card">
+                <h3>2. Control</h3>
+                <p>Budget owners get smart alerts, can approve on mobile, and configure workflows as teams, departments,
+                    or projects change.</p>
+            </div>
+            <div class="workflow-card">
+                <h3>3. Reimburse & sync</h3>
+                <p>Global payouts hit employee accounts in 1–2 days, while NetSuite, Sage, Xero, or QuickBooks stay
+                    perfectly in sync.</p>
+            </div>
+            <div class="workflow-card">
+                <h3>4. Analyze & forecast</h3>
+                <p>See spend forecasts, anomaly alerts, and savings opportunities across categories, vendors, and
+                    locations.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sections reviews" id="reviews">
+        <div class="section-heading">
+            <h2 style="font-size:2.2rem;">Finance teams rate Espensify 4.8/5</h2>
+        </div>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <p style="font-size:1.05rem;font-weight:600;">“We cut month-end close from 10 days to 3.”</p>
+                <p>“Policy enforcement happens automatically now. Approvers only see the few transactions that actually
+                    need human judgment.”</p>
+            </div>
+            <div class="review-card">
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <p style="font-size:1.05rem;font-weight:600;">“Employees actually love doing expenses.”</p>
+                <p>“Mobile OCR + Slack approvals make the process painless. No more chasing receipts or spreadsheets.”</p>
+            </div>
+            <div class="review-card">
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <i class="fas fa-star" style="color:#facc15;"></i>
+                <p style="font-size:1.05rem;font-weight:600;">“Expense fraud dropped by 62% in quarter one.”</p>
+                <p>“Isolation Forest anomaly alerts catch suspicious transactions before they hit our GL.”</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta" id="cta">
+        <p style="text-transform:uppercase;letter-spacing:0.2em;color:var(--text-muted);font-size:0.85rem;">Ready to
+            modernize finance?</p>
+        <h2 style="font-size:2.4rem;margin:0 0 1rem;">Start using Espensify today.</h2>
+        <p style="max-width:640px;margin:0 auto 2rem;color:#e5e0ff;">
+            Sign up in minutes, invite your team, and automate everything from card spend to reimbursements. No credit
+            card required.
+        </p>
+        <div class="hero-buttons" style="justify-content:center;">
+            <a href="{% url 'register' %}" class="btn-primary" style="padding:0.9rem 2.5rem;">Create free account</a>
+            <a href="mailto:sales@espensify.com" class="btn-outline" style="padding:0.9rem 2.5rem;">Talk to sales</a>
+        </div>
+    </section>
+
+    <section class="sections" id="get-started">
+        <div class="section-heading">
+            <h2 style="font-size:2.2rem;">Choose your path</h2>
+            <p style="color:var(--text-muted);max-width:620px;margin:0 auto;">
+                Already part of Espensify? Jump back into your workspace. New here? It takes less than two minutes to
+                create an account.
+            </p>
+        </div>
+        <div class="features-grid" style="margin-top:2rem;">
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-unlock"></i>
+                    <h3>Log into dashboard</h3>
+                    <p>Secure authentication with MFA support keeps your spend data safe. Continue where you left off.</p>
+                </div>
+                <a href="{% url 'login' %}" class="btn-primary" style="margin-top:1rem;justify-content:center;">Sign in</a>
+            </div>
+            <div class="feature-card">
+                <div>
+                    <i class="fas fa-user-plus"></i>
+                    <h3>Create an account</h3>
+                    <p>Invite teammates, configure policies, and roll out reimbursements globally with guided onboarding.</p>
+                </div>
+                <a href="{% url 'register' %}" class="btn-outline" style="margin-top:1rem;justify-content:center;">Create account</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;">
+            <span>© {% now "Y" %} Espensify, Inc.</span>
+            <span>Global HQ · Remote first</span>
+            <span>Security · Privacy · Status</span>
+            <span>Powered by Osina &amp; Tenzin</span>
+        </div>
+    </footer>
+</body>
+
+</html>
+

@@ -1,0 +1,54 @@
+<nav class="app-navbar">
+    <ul class="app-navbar__list">
+        <li class="app-navbar__item">
+            {% if request.user.is_authenticated %}
+            <button class="app-navbar__toggle" type="button" aria-haspopup="true" aria-expanded="false">
+                <i class="fas fa-user-circle"></i>
+                <span>{{request.user.username|capfirst}}</span>
+                <i class="fas fa-chevron-down caret"></i>
+            </button>
+            <div class="app-navbar__dropdown" data-navbar-dropdown>
+                <a href="{%url 'account'%}">Profile</a>
+                <a href="{%url 'preferences'%}">Settings</a>
+                <a href="{% url 'logout' %}">Logout</a>
+            </div>
+            {% else %}
+            <a href="{%url 'login'%}" class="btn btn-outline btn-sm">Login</a>
+            <a href="{%url 'register'%}" class="btn btn-primary btn-sm" style="margin-left:0.75rem;">Create account</a>
+            {%endif%}
+        </li>
+    </ul>
+</nav>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const navItem = document.querySelector('.app-navbar__item');
+        const toggle = document.querySelector('.app-navbar__toggle');
+        const dropdown = document.querySelector('[data-navbar-dropdown]');
+        if (!toggle || !dropdown || !navItem) {
+            return;
+        }
+
+        const closeDropdown = () => {
+            navItem.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+
+        toggle.addEventListener('click', function (event) {
+            event.preventDefault();
+            const isOpen = navItem.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!navItem.contains(event.target)) {
+                closeDropdown();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeDropdown();
+            }
+        });
+    });
+</script>
